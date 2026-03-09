@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Stock Agent — India</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080c10;
+    --surface: #0d1117;
+    --border: #1a2332;
+    --accent: #00d4ff;
+    --accent2: #ff6b35;
+    --green: #00ff88;
+    --red: #ff3860;
+    --yellow: #ffd60a;
+    --text: #e8edf2;
+    --muted: #4a5568;
+    --card: #0f1923;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Glowing orb */
+  body::after {
+    content: '';
+    position: fixed;
+    top: -200px;
+    right: -200px;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(0,212,255,0.06) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HEADER */
+  header {
+    padding: 32px 0 24px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 40px;
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .logo-icon {
+    width: 44px;
+    height: 44px;
+    background: linear-gradient(135deg, var(--accent), #0066ff);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    box-shadow: 0 0 20px rgba(0,212,255,0.3);
+  }
+
+  .logo-text {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+
+  .logo-text span {
+    color: var(--accent);
+  }
+
+  .live-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0,255,136,0.08);
+    border: 1px solid rgba(0,255,136,0.2);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 11px;
+    color: var(--green);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .live-dot {
+    width: 7px;
+    height: 7px;
+    background: var(--green);
+    border-radius: 50%;
+    animation: pulse 1.5s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+  }
+
+  /* SEARCH BAR */
+  .search-section {
+    margin-bottom: 36px;
+  }
+
+  .search-label {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .search-bar {
+    display: flex;
+    gap: 12px;
+    align-items: stretch;
+  }
+
+  .search-input-wrap {
+    flex: 1;
+    position: relative;
+  }
+
+  .search-input-wrap::before {
+    content: '₹';
+    position: absolute;
+    left: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--accent);
+    font-size: 18px;
+    font-weight: 600;
+    pointer-events: none;
+  }
+
+  input[type="text"] {
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px 16px 44px;
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    outline: none;
+    transition: all 0.2s;
+  }
+
+  input[type="text"]:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,212,255,0.1), 0 0 20px rgba(0,212,255,0.1);
+  }
+
+  input[type="text"]::placeholder {
+    color: var(--muted);
+    font-weight: 400;
+    letter-spacing: 1px;
+    text-transform: none;
+    font-size: 15px;
+  }
+
+  .btn-analyze {
+    background: linear-gradient(135deg, var(--accent), #0066ff);
+    border: none;
+    border-radius: 12px;
+    padding: 16px 32px;
+    color: #000;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+    box-shadow: 0 4px 20px rgba(0,212,255,0.3);
+  }
+
+  .btn-analyze:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(0,212,255,0.4);
+  }
+
+  .btn-analyze:active { transform: translateY(0); }
+  .btn-analyze:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* QUICK PICKS */
+  .quick-picks {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+  }
+
+  .quick-pick {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 14px;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 1px;
+  }
+
+  .quick-pick:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(0,212,255,0.05);
+  }
+
+  /* STOCK INFO CARDS */
+  .stock-header {
+    display: none;
+    margin-bottom: 28px;
+    animation: fadeUp 0.4s ease;
+  }
+
+  .stock-header.visible { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .company-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    margin-bottom: 6px;
+    letter-spacing: -0.5px;
+  }
+
+  .company-meta {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .meta-tag {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .meta-tag span {
+    color: var(--accent);
+    margin-left: 4px;
+  }
+
+  /* PRICE GRID */
+  .price-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .price-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    transition: border-color 0.2s;
+  }
+
+  .price-card:hover { border-color: rgba(0,212,255,0.3); }
+
+  .price-card-label {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .price-card-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  .price-card-value.up { color: var(--green); }
+  .price-card-value.down { color: var(--red); }
+  .price-card-value.neutral { color: var(--accent); }
+
+  /* SIGNAL BANNER */
+  .signal-banner {
+    display: none;
+    border-radius: 14px;
+    padding: 24px 28px;
+    margin-bottom: 28px;
+    border: 1px solid;
+    animation: fadeUp 0.5s ease 0.1s both;
+  }
+
+  .signal-banner.visible { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+  .signal-banner.buy { background: rgba(0,255,136,0.06); border-color: rgba(0,255,136,0.25); }
+  .signal-banner.sell { background: rgba(255,56,96,0.06); border-color: rgba(255,56,96,0.25); }
+  .signal-banner.hold { background: rgba(255,214,10,0.06); border-color: rgba(255,214,10,0.25); }
+
+  .signal-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -1px;
+  }
+
+  .signal-banner.buy .signal-label { color: var(--green); }
+  .signal-banner.sell .signal-label { color: var(--red); }
+  .signal-banner.hold .signal-label { color: var(--yellow); }
+
+  .signal-info { flex: 1; }
+
+  .signal-confidence {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .confidence-bar-wrap {
+    background: var(--border);
+    border-radius: 4px;
+    height: 6px;
+    width: 200px;
+    overflow: hidden;
+  }
+
+  .confidence-bar {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 1s ease;
+  }
+
+  .signal-banner.buy .confidence-bar { background: var(--green); }
+  .signal-banner.sell .confidence-bar { background: var(--red); }
+  .signal-banner.hold .confidence-bar { background: var(--yellow); }
+
+  .signal-reason {
+    font-size: 13px;
+    color: var(--text);
+    opacity: 0.8;
+    line-height: 1.6;
+    flex: 2;
+  }
+
+  /* AI ANALYSIS BOX */
+  .analysis-box {
+    display: none;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px;
+    margin-bottom: 28px;
+    animation: fadeUp 0.5s ease 0.2s both;
+  }
+
+  .analysis-box.visible { display: block; }
+
+  .analysis-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .analysis-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .analysis-content {
+    font-size: 13px;
+    line-height: 1.9;
+    color: rgba(232,237,242,0.85);
+    white-space: pre-wrap;
+  }
+
+  .analysis-content .highlight {
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  /* TARGET/STOPLOSS ROW */
+  .targets-row {
+    display: none;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 28px;
+    animation: fadeUp 0.5s ease 0.3s both;
+  }
+
+  .targets-row.visible { display: grid; }
+
+  .target-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+  }
+
+  .target-card-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .target-card-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 800;
+  }
+
+  .target-card.target .target-card-value { color: var(--green); }
+  .target-card.stoploss .target-card-value { color: var(--red); }
+
+  /* ALERT SECTION */
+  .alert-section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px;
+    margin-bottom: 28px;
+  }
+
+  .alert-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .alert-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .alert-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 12px;
+    align-items: end;
+  }
+
+  .alert-field label {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .alert-field input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 15px;
+    outline: none;
+    transition: all 0.2s;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .alert-field input:focus {
+    border-color: var(--accent2);
+    box-shadow: 0 0 0 3px rgba(255,107,53,0.1);
+  }
+
+  .btn-alert {
+    background: linear-gradient(135deg, var(--accent2), #ff9500);
+    border: none;
+    border-radius: 10px;
+    padding: 12px 24px;
+    color: #000;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 16px rgba(255,107,53,0.3);
+    white-space: nowrap;
+  }
+
+  .btn-alert:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255,107,53,0.4); }
+
+  /* ALERT LOG */
+  .alert-log {
+    margin-top: 16px;
+    max-height: 120px;
+    overflow-y: auto;
+  }
+
+  .alert-log-item {
+    font-size: 12px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .alert-log-item.watching {
+    background: rgba(0,212,255,0.08);
+    border: 1px solid rgba(0,212,255,0.15);
+    color: var(--accent);
+  }
+
+  .alert-log-item.triggered-high {
+    background: rgba(0,255,136,0.08);
+    border: 1px solid rgba(0,255,136,0.2);
+    color: var(--green);
+  }
+
+  .alert-log-item.triggered-low {
+    background: rgba(255,56,96,0.08);
+    border: 1px solid rgba(255,56,96,0.2);
+    color: var(--red);
+  }
+
+  /* LOADING */
+  .loading {
+    display: none;
+    text-align: center;
+    padding: 60px 20px;
+    animation: fadeUp 0.3s ease;
+  }
+
+  .loading.visible { display: block; }
+
+  .loading-spinner {
+    width: 48px;
+    height: 48px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 20px;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-text {
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .loading-steps {
+    margin-top: 16px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* ERROR */
+  .error-box {
+    display: none;
+    background: rgba(255,56,96,0.06);
+    border: 1px solid rgba(255,56,96,0.2);
+    border-radius: 12px;
+    padding: 20px 24px;
+    color: var(--red);
+    font-size: 13px;
+    margin-bottom: 20px;
+    animation: fadeUp 0.3s ease;
+  }
+
+  .error-box.visible { display: block; }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 24px 0;
+    margin-top: 40px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  footer span { color: var(--accent); }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+  @media (max-width: 600px) {
+    .alert-grid { grid-template-columns: 1fr; }
+    .targets-row { grid-template-columns: 1fr; }
+    .signal-banner.visible { flex-direction: column; align-items: flex-start; gap: 12px; }
+    .company-name { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-icon">📈</div>
+        <div class="logo-text">Stock<span>AI</span> Agent</div>
+      </div>
+      <div class="live-badge">
+        <div class="live-dot"></div>
+        NSE Live
+      </div>
+    </div>
+  </header>
+
+  <!-- SEARCH -->
+  <div class="search-section">
+    <div class="search-label">// Enter NSE Stock Symbol</div>
+    <div class="search-bar">
+      <div class="search-input-wrap">
+        <input type="text" id="symbolInput" placeholder="e.g. RELIANCE, TCS, INFY" maxlength="20" />
+      </div>
+      <button class="btn-analyze" id="analyzeBtn" onclick="analyzeStock()">
+        Analyze →
+      </button>
+    </div>
+    <div class="quick-picks">
+      <span style="font-size:11px;color:var(--muted);letter-spacing:1px;align-self:center;">QUICK:</span>
+      <button class="quick-pick" onclick="quickPick('RELIANCE')">RELIANCE</button>
+      <button class="quick-pick" onclick="quickPick('TCS')">TCS</button>
+      <button class="quick-pick" onclick="quickPick('HDFCBANK')">HDFCBANK</button>
+      <button class="quick-pick" onclick="quickPick('INFY')">INFY</button>
+      <button class="quick-pick" onclick="quickPick('TATAMOTORS')">TATAMOTORS</button>
+      <button class="quick-pick" onclick="quickPick('WIPRO')">WIPRO</button>
+    </div>
+  </div>
+
+  <!-- ERROR -->
+  <div class="error-box" id="errorBox"></div>
+
+  <!-- LOADING -->
+  <div class="loading" id="loading">
+    <div class="loading-spinner"></div>
+    <div class="loading-text">Analyzing Stock</div>
+    <div class="loading-steps" id="loadingStep">Fetching live data from NSE...</div>
+  </div>
+
+  <!-- STOCK HEADER -->
+  <div class="stock-header" id="stockHeader">
+    <div class="company-name" id="companyName">—</div>
+    <div class="company-meta">
+      <div class="meta-tag">SECTOR<span id="sector">—</span></div>
+      <div class="meta-tag">MARKET CAP<span id="marketCap">—</span></div>
+      <div class="meta-tag">P/E<span id="peRatio">—</span></div>
+    </div>
+  </div>
+
+  <!-- PRICE GRID -->
+  <div class="price-grid" id="priceGrid" style="display:none">
+    <div class="price-card">
+      <div class="price-card-label">Current Price</div>
+      <div class="price-card-value neutral" id="currentPrice">—</div>
+    </div>
+    <div class="price-card">
+      <div class="price-card-label">Today's High</div>
+      <div class="price-card-value up" id="dayHigh">—</div>
+    </div>
+    <div class="price-card">
+      <div class="price-card-label">Today's Low</div>
+      <div class="price-card-value down" id="dayLow">—</div>
+    </div>
+    <div class="price-card">
+      <div class="price-card-label">52W High</div>
+      <div class="price-card-value up" id="weekHigh">—</div>
+    </div>
+    <div class="price-card">
+      <div class="price-card-label">52W Low</div>
+      <div class="price-card-value down" id="weekLow">—</div>
+    </div>
+    <div class="price-card">
+      <div class="price-card-label">1M Change</div>
+      <div class="price-card-value" id="monthChange">—</div>
+    </div>
+  </div>
+
+  <!-- SIGNAL BANNER -->
+  <div class="signal-banner" id="signalBanner">
+    <div>
+      <div style="font-size:11px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:6px">AI Signal</div>
+      <div class="signal-label" id="signalLabel">—</div>
+    </div>
+    <div class="signal-info">
+      <div class="signal-confidence">Confidence: <span id="confidenceText">—</span></div>
+      <div class="confidence-bar-wrap">
+        <div class="confidence-bar" id="confidenceBar" style="width:0%"></div>
+      </div>
+    </div>
+    <div class="signal-reason" id="signalReason">—</div>
+  </div>
+
+  <!-- TARGET / STOPLOSS -->
+  <div class="targets-row" id="targetsRow">
+    <div class="target-card target">
+      <div class="target-card-label">🎯 3-Month Target</div>
+      <div class="target-card-value" id="targetPrice">—</div>
+    </div>
+    <div class="target-card stoploss">
+      <div class="target-card-label">🛑 Stop Loss</div>
+      <div class="target-card-value" id="stopLoss">—</div>
+    </div>
+  </div>
+
+  <!-- AI ANALYSIS -->
+  <div class="analysis-box" id="analysisBox">
+    <div class="analysis-title">🤖 Full AI Analysis</div>
+    <div class="analysis-content" id="analysisContent">—</div>
+  </div>
+
+  <!-- ALERT SECTION -->
+  <div class="alert-section" id="alertSection" style="display:none">
+    <div class="alert-title">🔔 Price Alerts</div>
+    <div class="alert-grid">
+      <div class="alert-field">
+        <label>Drop Alert — Alert if price falls below</label>
+        <input type="number" id="dropAlert" placeholder="e.g. 1400" />
+      </div>
+      <div class="alert-field">
+        <label>Rise Alert — Alert if price rises above</label>
+        <input type="number" id="riseAlert" placeholder="e.g. 1500" />
+      </div>
+      <button class="btn-alert" onclick="startAlert()">Watch 👁️</button>
+    </div>
+    <div class="alert-log" id="alertLog"></div>
+  </div>
+
+  <footer>
+    Built with 🤖 AI · Data from Yahoo Finance · <span>NSE India</span> · For educational use only
+  </footer>
+</div>
+
+<script>
+  // ── CONFIG ──────────────────────────────────────
+  const GROQ_API_KEY = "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"; // ⚠️ Paste your Groq key here
+
+  let currentSymbol = "";
+  let currentPrice = 0;
+  let alertInterval = null;
+
+  // ── HELPERS ─────────────────────────────────────
+  function formatINR(val) {
+    if (!val || val === "N/A") return "N/A";
+    const num = parseFloat(val);
+    if (isNaN(num)) return "N/A";
+    if (num >= 1e12) return "₹" + (num / 1e12).toFixed(2) + "T";
+    if (num >= 1e9)  return "₹" + (num / 1e9).toFixed(2) + "B";
+    if (num >= 1e7)  return "₹" + (num / 1e7).toFixed(2) + "Cr";
+    if (num >= 1e5)  return "₹" + (num / 1e5).toFixed(2) + "L";
+    return "₹" + num.toLocaleString("en-IN");
+  }
+
+  function show(id) { document.getElementById(id).classList.add('visible'); }
+  function hide(id) { document.getElementById(id).classList.remove('visible'); }
+  function setText(id, val) { document.getElementById(id).textContent = val; }
+
+  function quickPick(symbol) {
+    document.getElementById('symbolInput').value = symbol;
+    analyzeStock();
+  }
+
+  function showError(msg) {
+    const el = document.getElementById('errorBox');
+    el.textContent = "⚠️ " + msg;
+    el.classList.add('visible');
+  }
+
+  function hideError() {
+    document.getElementById('errorBox').classList.remove('visible');
+  }
+
+  function setLoadingStep(msg) {
+    document.getElementById('loadingStep').textContent = msg;
+  }
+
+  // ── FETCH STOCK DATA via Yahoo Finance (CORS proxy) ──
+  async function fetchStockData(symbol) {
+    const url = `https://query1.finance.yahoo.com/v8/finance/chart/${symbol}?interval=1d&range=1mo`;
+    const res = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(url)}`);
+    const json = await res.json();
+    const data = JSON.parse(json.contents);
+    return data;
+  }
+
+  async function fetchStockInfo(symbol) {
+    const url = `https://query2.finance.yahoo.com/v10/finance/quoteSummary/${symbol}?modules=summaryDetail,defaultKeyStatistics,financialData,assetProfile,price`;
+    const res = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(url)}`);
+    const json = await res.json();
+    return JSON.parse(json.contents);
+  }
+
+  // ── MAIN ANALYZE ────────────────────────────────
+  async function analyzeStock() {
+    const raw = document.getElementById('symbolInput').value.trim().toUpperCase();
+    if (!raw) { showError("Please enter a stock symbol!"); return; }
+
+    const symbol = raw + ".NS";
+    currentSymbol = symbol;
+
+    // Reset UI
+    hideError();
+    document.getElementById('loading').classList.add('visible');
+    document.getElementById('stockHeader').classList.remove('visible');
+    document.getElementById('priceGrid').style.display = 'none';
+    document.getElementById('signalBanner').classList.remove('visible', 'buy', 'sell', 'hold');
+    document.getElementById('analysisBox').classList.remove('visible');
+    document.getElementById('targetsRow').classList.remove('visible');
+    document.getElementById('alertSection').style.display = 'none';
+    document.getElementById('analyzeBtn').disabled = true;
+
+    try {
+      setLoadingStep("Fetching live data from NSE...");
+      const chartData = await fetchStockData(symbol);
+
+      if (!chartData.chart?.result?.[0]) {
+        throw new Error("Stock not found! Check the symbol and try again.");
+      }
+
+      const result = chartData.chart.result[0];
+      const meta = result.meta;
+      const closes = result.indicators.quote[0].close;
+
+      const price = meta.regularMarketPrice || 0;
+      const dayHigh = meta.regularMarketDayHigh || 0;
+      const dayLow = meta.regularMarketDayLow || 0;
+      const weekHigh = meta.fiftyTwoWeekHigh || 0;
+      const weekLow = meta.fiftyTwoWeekLow || 0;
+      const prevClose = meta.chartPreviousClose || meta.previousClose || 0;
+
+      currentPrice = price;
+
+      // 1 month change
+      const validCloses = closes.filter(c => c !== null);
+      const startClose = validCloses[0] || price;
+      const changePct = ((price - startClose) / startClose * 100).toFixed(2);
+
+      setLoadingStep("Fetching company details...");
+      let sector = "N/A", marketCap = "N/A", pe = "N/A", eps = "N/A", divYield = "N/A", companyName = symbol;
+
+      try {
+        const infoData = await fetchStockInfo(symbol);
+        const summary = infoData.quoteSummary?.result?.[0];
+        if (summary) {
+          const profile = summary.assetProfile || {};
+          const keyStats = summary.defaultKeyStatistics || {};
+          const finData = summary.financialData || {};
+          const priceData = summary.price || {};
+
+          companyName = priceData.longName?.raw || priceData.shortName?.raw || symbol;
+          sector = profile.sector || "N/A";
+          marketCap = priceData.marketCap?.raw || keyStats.enterpriseValue?.raw || "N/A";
+          pe = keyStats.trailingPE?.raw || finData.trailingPE?.raw || "N/A";
+          eps = keyStats.trailingEps?.raw || "N/A";
+          divYield = summary.summaryDetail?.dividendYield?.raw || "N/A";
+        }
+      } catch(e) { companyName = symbol.replace(".NS",""); }
+
+      // Update price cards
+      setText('companyName', companyName);
+      setText('sector', " " + sector);
+      setText('marketCap', " " + formatINR(marketCap));
+      setText('peRatio', " " + (pe !== "N/A" ? parseFloat(pe).toFixed(2) : "N/A"));
+      setText('currentPrice', "₹" + price.toLocaleString('en-IN'));
+      setText('dayHigh', "₹" + dayHigh.toLocaleString('en-IN'));
+      setText('dayLow', "₹" + dayLow.toLocaleString('en-IN'));
+      setText('weekHigh', "₹" + weekHigh.toLocaleString('en-IN'));
+      setText('weekLow', "₹" + weekLow.toLocaleString('en-IN'));
+
+      const changeEl = document.getElementById('monthChange');
+      changeEl.textContent = (changePct >= 0 ? "▲ +" : "▼ ") + changePct + "%";
+      changeEl.className = 'price-card-value ' + (changePct >= 0 ? 'up' : 'down');
+
+      document.getElementById('stockHeader').classList.add('visible');
+      document.getElementById('priceGrid').style.display = 'grid';
+
+      // Ask AI
+      setLoadingStep("🤖 AI is analyzing the stock...");
+
+      const prompt = `You are an expert Indian stock market analyst.
+
+Here is current data for ${companyName} (${symbol}):
+- Current Price: ₹${price}
+- Today High: ₹${dayHigh} | Today Low: ₹${dayLow}
+- 52 Week High: ₹${weekHigh} | 52 Week Low: ₹${weekLow}
+- 1 Month Change: ${changePct}%
+- P/E Ratio: ${pe} | EPS: ${eps}
+- Sector: ${sector} | Market Cap: ${formatINR(marketCap)}
+
+Respond in this EXACT format (no markdown, no asterisks):
+
+SIGNAL: [STRONG BUY / BUY / HOLD / SELL / STRONG SELL]
+CONFIDENCE: [number only, e.g. 72]
+REASON: [2 sentences max explaining the signal]
+
+ANALYSIS:
+1. Price Position: [where price sits vs 52-week range]
+2. Trend: [what 1-month change tells us]
+3. Valuation: [cheap or expensive based on P/E]
+4. Risks: [top 2 risks]
+5. Beginner Tip: [one simple actionable tip]
+
+TARGET PRICE: [number only in rupees]
+STOP LOSS: [number only in rupees]`;
+
+      const aiRes = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${GROQ_API_KEY}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          model: "llama-3.3-70b-versatile",
+          messages: [{ role: "user", content: prompt }],
+          max_tokens: 800
+        })
+      });
+
+      const aiData = await aiRes.json();
+      const aiText = aiData.choices?.[0]?.message?.content || "Analysis unavailable.";
+
+      // Parse AI response
+      let signal = "HOLD", confidence = 60, reason = "", target = "—", stopLoss = "—";
+      let analysisLines = [];
+
+      for (const line of aiText.split('\n')) {
+        const l = line.trim();
+        if (l.startsWith('SIGNAL:')) signal = l.replace('SIGNAL:', '').trim();
+        else if (l.startsWith('CONFIDENCE:')) confidence = parseInt(l.replace('CONFIDENCE:', '').trim()) || 60;
+        else if (l.startsWith('REASON:')) reason = l.replace('REASON:', '').trim();
+        else if (l.startsWith('TARGET PRICE:')) target = "₹" + l.replace('TARGET PRICE:', '').trim();
+        else if (l.startsWith('STOP LOSS:')) stopLoss = "₹" + l.replace('STOP LOSS:', '').trim();
+        else if (l.match(/^\d\./)) analysisLines.push(l);
+      }
+
+      // Signal banner
+      const banner = document.getElementById('signalBanner');
+      banner.classList.remove('buy', 'sell', 'hold');
+      const signalLower = signal.toLowerCase();
+      if (signalLower.includes('buy')) banner.classList.add('buy');
+      else if (signalLower.includes('sell')) banner.classList.add('sell');
+      else banner.classList.add('hold');
+      banner.classList.add('visible');
+
+      setText('signalLabel', signal);
+      setText('confidenceText', confidence + "%");
+      document.getElementById('confidenceBar').style.width = confidence + "%";
+      setText('signalReason', reason);
+
+      // Targets
+      setText('targetPrice', target);
+      setText('stopLoss', stopLoss);
+      document.getElementById('targetsRow').classList.add('visible');
+
+      // Full analysis
+      setText('analysisContent', analysisLines.join('\n') || aiText);
+      document.getElementById('analysisBox').classList.add('visible');
+
+      // Show alert section
+      document.getElementById('alertSection').style.display = 'block';
+
+    } catch(err) {
+      showError(err.message || "Something went wrong. Please try again.");
+    } finally {
+      document.getElementById('loading').classList.remove('visible');
+      document.getElementById('analyzeBtn').disabled = false;
+    }
+  }
+
+  // ── ALERTS ──────────────────────────────────────
+  function startAlert() {
+    const drop = parseFloat(document.getElementById('dropAlert').value);
+    const rise = parseFloat(document.getElementById('riseAlert').value);
+
+    if (!drop && !rise) {
+      alert("Please enter at least one alert price!");
+      return;
+    }
+
+    if (alertInterval) clearInterval(alertInterval);
+
+    const log = document.getElementById('alertLog');
+    const item = document.createElement('div');
+    item.className = 'alert-log-item watching';
+    item.textContent = `👁️ Watching ${currentSymbol} | Drop: ${drop ? "₹"+drop : "—"} | Rise: ${rise ? "₹"+rise : "—"} | Checking every 60s`;
+    log.prepend(item);
+
+    alertInterval = setInterval(async () => {
+      try {
+        const data = await fetchStockData(currentSymbol);
+        const livePrice = data.chart?.result?.[0]?.meta?.regularMarketPrice;
+        if (!livePrice) return;
+
+        const now = new Date().toLocaleTimeString('en-IN');
+
+        if (drop && livePrice <= drop) {
+          clearInterval(alertInterval);
+          const alert = document.createElement('div');
+          alert.className = 'alert-log-item triggered-low';
+          alert.textContent = `🚨 [${now}] DROPPED to ₹${livePrice} — below your alert of ₹${drop}!`;
+          log.prepend(alert);
+          window.alert(`🚨 ALERT! ${currentSymbol} dropped to ₹${livePrice}!`);
+        } else if (rise && livePrice >= rise) {
+          clearInterval(alertInterval);
+          const alert = document.createElement('div');
+          alert.className = 'alert-log-item triggered-high';
+          alert.textContent = `🚀 [${now}] ROSE to ₹${livePrice} — above your alert of ₹${rise}!`;
+          log.prepend(alert);
+          window.alert(`🚀 ALERT! ${currentSymbol} rose to ₹${livePrice}!`);
+        }
+      } catch(e) {}
+    }, 60000);
+  }
+
+  // Enter key support
+  document.getElementById('symbolInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') analyzeStock();
+  });
+</script>
+</body>
+</html>
